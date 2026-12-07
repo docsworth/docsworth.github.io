@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How stale are public handbooks? · Docsworth</title>
+<meta name="description" content="We measured 1,175 pages in 12 public handbooks and runbook repos from git alone. 34% had no change in over a year. A quarter of the fresh-looking dates came from one commit that touched much of the repo at once. Of the pages that carry a review date, 61% were past it.">
+<meta property="og:title" content="How stale are public handbooks?">
+<meta property="og:description" content="We measured 1,175 pages in 12 public handbooks and runbook repos from git alone. 34% had no change in over a year. A quarter of the fresh-looking dates came from one commit that touched much of the repo at once. Of the pages that carry a review date, 61% were past it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://docsworth.github.io/handbooks.html">
+<meta property="og:image" content="https://docsworth.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<!-- The bow tie, inline. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%237a2331' stroke='%237a2331' stroke-linejoin='round' stroke-width='1.5' d='M2.5 6.5 10.5 12l-8 5.5zM21.5 6.5 13.5 12l8 5.5z'/%3E%3Crect x='9.5' y='9.5' width='5' height='5' rx='1.2' fill='%237a2331'/%3E%3C/svg%3E">
+<style>
+  /* One file, system fonts, no scripts, no cookies, no analytics. */
+  :root {
+    --paper: #f7f3ea;
+    --ink: #1f1c17;
+    --muted: #5e584d;
+    --rule: #ddd5c4;
+    --accent: #7a2331;
+    --accent-ink: #fbf7ef;
+    --card: #fffdf8;
+    --code: #efe9dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16140f;
+      --ink: #ece6d8;
+      --muted: #b0a794;
+      --rule: #3a352b;
+      --accent: #e3a1aa;
+      --accent-ink: #1c1712;
+      --card: #1f1c16;
+      --code: #2a261e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 42rem; margin: 0 auto; padding: 0 16px; }
+  header { padding: 2.5rem 0 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  header nav a { font-size: .95rem; }
+  .mark {
+    display: inline-flex; align-items: center; gap: .55rem;
+    font: 600 1.25rem/1 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    letter-spacing: .01em;
+  }
+  .mark svg { width: 1.7rem; height: 1.7rem; color: var(--accent); }
+  main { padding: 3rem 0 2.5rem; }
+  h1 {
+    font: 600 clamp(1.9rem, 5.2vw, 2.7rem)/1.15 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    letter-spacing: -.01em;
+    margin: 0 0 2rem;
+    text-wrap: balance;
+  }
+  h1 .rest { color: var(--muted); }
+  h2 {
+    font: 600 1.35rem/1.25 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    margin: 2.5rem 0 1rem;
+  }
+  figure { margin: 0 0 2rem; }
+  video {
+    display: block; width: 100%; height: auto; aspect-ratio: 8 / 9;
+    border-radius: 6px; border: 1px solid var(--rule); background: #1e1e2e;
+  }
+  figcaption { font-size: .875rem; color: var(--muted); margin-top: .6rem; }
+  p { margin: 0 0 1.25rem; }
+  ul { margin: 0 0 1.25rem; padding-left: 1.25rem; }
+  li { margin: 0 0 .4rem; }
+  pre {
+    background: var(--code);
+    border-radius: 4px;
+    padding: .8rem 1rem;
+    margin: 0 0 1.25rem;
+    font: .85rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  code { font: .9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 1.75rem 0 0; }
+  .button {
+    display: inline-block;
+    background: var(--accent); color: var(--accent-ink);
+    font-weight: 600; text-decoration: none;
+    padding: .7rem 1.2rem; border-radius: 4px;
+  }
+  .button:hover { filter: brightness(1.08); }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 1.25rem 0 2.5rem;
+    font-size: .875rem; color: var(--muted);
+  }
+  /* One meter per finding, its figure in text beside it. */
+  :root { --bar: #9b3043; --track: #e9e2d3; }
+  @media (prefers-color-scheme: dark) { :root { --bar: #cf6676; --track: #2a261e; } }
+  .meters { list-style: none; padding: 0; margin: 0 0 1.25rem; }
+  .meters li { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr 7.5rem; align-items: center; gap: .5rem 1rem; margin: 0 0 .7rem; }
+  .meters .bar { height: .7rem; background: var(--track); border-radius: 3px; overflow: hidden; }
+  .meters .bar span { display: block; height: 100%; background: var(--bar); border-radius: 0 3px 3px 0; }
+  .meters .fig { text-align: right; font-variant-numeric: tabular-nums; }
+  .meters .us { font-weight: 700; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .meters small { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); }
+  @media (max-width: 34rem) {
+    .meters li { grid-template-columns: 1fr 7.5rem; }
+    .meters .bar { grid-column: 1 / -1; grid-row: 2; }
+  }
+  .small { font-size: .875rem; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; margin: 0 0 1.25rem; font-size: .9rem; }
+  th, td { text-align: left; vertical-align: top; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; margin: 0 0 1.25rem; }
+  .scroll table { margin: 0; }
+  .scroll table.wide { min-width: 40rem; }
+  ol.sources { font-size: .8rem; color: var(--muted); padding-left: 1.5rem; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="mark" href="./" style="color: inherit; text-decoration: none">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" d="M2.5 6.5 10.5 12l-8 5.5zM21.5 6.5 13.5 12l8 5.5z"/>
+          <rect x="9.5" y="9.5" width="5" height="5" rx="1.2" fill="currentColor"/>
+        </svg>
+        Docsworth
+      </a>
+      <nav><a href="use-cases.html">Use cases</a> &nbsp; <a href="https://github.com/docsworth/docsworth">GitHub</a></nav>
+    </header>
+
+    <main>
+      <h1>How stale are public handbooks? <span class="rest">12 repos, 1,175 pages, read from git on December 6, 2026.</span></h1>
+
+      <p>Coding agents now read team handbooks and runbooks. Ten of the twelve repositories below
+        carry an <code>AGENTS.md</code> or <code>CLAUDE.md</code> telling an agent how to use
+        them. An agent can't tell a page someone confirmed last week from one nobody has opened
+        in years. So we measured what git can tell.</p>
+
+      <ul class="meters">
+        <li><span>Unchanged for over a year<small>no commit has touched the page</small></span><span class="bar" aria-hidden="true"><span style="width:33.8%"></span></span><span class="fig">397 of 1,175</span></li>
+        <li><span>Unchanged for over two years</span><span class="bar" aria-hidden="true"><span style="width:14.6%"></span></span><span class="fig">172 of 1,175</span></li>
+        <li><span>Fresh, but dated by a sweep<small>one commit that touched a quarter of the repo or more</small></span><span class="bar" aria-hidden="true"><span style="width:24.8%"></span></span><span class="fig">193 of 778</span></li>
+        <li><span>Past their own review date<small>of the pages that carry one</small></span><span class="bar" aria-hidden="true"><span style="width:61.4%"></span></span><span class="fig">97 of 158</span></li>
+      </ul>
+
+      <p>An unchanged page may still be right. Git dates changes, not reviews. That cuts both
+        ways, as the rest of this page shows.</p>
+
+      <h2>The spread</h2>
+      <p>The total hides how different the twelve are. Four have nothing older than a year. Three
+        have more than half their pages untouched for a year, and two of those have most of them
+        untouched for over two.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Kind</th><th class="n">Unchanged &gt; 1 year</th><th class="n">&gt; 2 years</th><th class="n">Median days since a change</th></tr></thead>
+          <tbody>
+            <tr><td>Company playbook</td><td class="n">72%</td><td class="n">60%</td><td class="n">1,082</td></tr>
+            <tr><td>Company handbook</td><td class="n">63%</td><td class="n">56%</td><td class="n">1,057</td></tr>
+            <tr><td>Platform runbooks</td><td class="n">59%</td><td class="n">2%</td><td class="n">383</td></tr>
+            <tr><td>Engineering handbook</td><td class="n">41%</td><td class="n">0%</td><td class="n">363</td></tr>
+            <tr><td>Company handbook</td><td class="n">30%</td><td class="n">8%</td><td class="n">90</td></tr>
+            <tr><td>Engineering handbook</td><td class="n">24%</td><td class="n">0%</td><td class="n">221</td></tr>
+            <tr><td>Platform docs</td><td class="n">22%</td><td class="n">7%</td><td class="n">97</td></tr>
+            <tr><td>Platform docs</td><td class="n">18%</td><td class="n">0%</td><td class="n">352</td></tr>
+            <tr><td>Engineering handbook</td><td class="n">0%</td><td class="n">0%</td><td class="n">139</td></tr>
+            <tr><td>Platform docs</td><td class="n">0%</td><td class="n">0%</td><td class="n">32</td></tr>
+            <tr><td>Company handbook</td><td class="n">0%</td><td class="n">0%</td><td class="n">60</td></tr>
+            <tr><td>Runbooks</td><td class="n">0%</td><td class="n">0%</td><td class="n">3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A busy repository isn't a fresh one. The company handbook with 63% of its pages
+        untouched had commits from 17 people in the last year, and the largest platform docs from
+        about 40. The commits go to the pages people are working on, and the rest wait.</p>
+
+      <h2>A fresh date isn't a review</h2>
+      <p>Of the 778 pages changed in the last year, 193 got their date from one commit that
+        touched at least a quarter of their repository's pages at once. What those commits did:</p>
+      <ul>
+        <li>rewrote a whole handbook for agents;</li>
+        <li>reorganised docs into sections, updating navigation, links and headings;</li>
+        <li>consolidated pages left over from a conversion out of Word;</li>
+        <li>synced a public copy from a private one, automatically;</li>
+        <li>moved diagrams to a new design system.</li>
+      </ul>
+      <p>A rewrite may well have been a review of every page. The others could change every page
+        without anyone checking a single fact in it. Git dates them all the same, so a page can
+        look reviewed last month when nobody has read it closely in years.</p>
+
+      <h2>Review dates help, until they pass</h2>
+      <p>Two of the repositories already put a review date on their pages: a
+        <code>last_reviewed_on</code> date and a <code>review_in</code> period, the convention
+        from GOV.UK's tech docs template. That's the right signal, and better than anything git
+        can infer. Of their 158 dated pages, 97 are past it. Thirteen of those were edited after
+        they fell due, and the date didn't move: someone changed the page, and nobody
+        re-confirmed it.</p>
+      <p>Writing the date down is the easy half. The other half is an owner for each page, and
+        something that notices when the date passes, before an agent quotes the page.</p>
+
+      <h2>Check your own</h2>
+      <p>Run this in any git repository, on the folder that holds your pages. It reads git only:
+        no setup, no config, and it writes nothing.</p>
+<pre>npx @docsworth/cli@latest freshness docs</pre>
+      <p>It prints the same counts as above, folder by folder, and the oldest page. That's how
+        these numbers were made.</p>
+      <p>Docsworth is the other half: each page gets an owning team and a review date, and agents
+        cite only pages verified within it. A page past its date is left out, with its owner
+        named, instead of quoted.</p>
+
+      <h2 id="method">How we measured</h2>
+      <ul class="small">
+        <li><strong>The sample.</strong> On December 2 we searched GitHub for <code>AGENTS.md</code>
+          and <code>CLAUDE.md</code> files that mention handbooks, runbooks, playbooks or on-call,
+          about 1,200 repositories. We kept docs repositories pushed to since June 2026, and added
+          two whose pages carry review dates. It's twelve examples, picked by hand, not a survey,
+          and we don't name them: the point isn't any one team, and several keep their docs
+          better than most.</li>
+        <li><strong>The counts.</strong> On December 6 we cloned each repository
+          (<code>git clone --filter=blob:none</code>) and ran <code>docsworth freshness --json</code>,
+          v0.6.0, at its root. A page is unchanged when no commit has touched it in the period.
+          Renames are followed, so a page that only moved keeps its old date.</li>
+        <li><strong>Left out.</strong> 95 pages in one repository that are records by design:
+          architecture decision records and incident reports, which aren't meant to change.</li>
+        <li><strong>Sweeps.</strong> A page counts when the last commit that touched it also
+          touched at least a quarter of the repository's pages (and at least ten), and that
+          commit's date is the page's date.</li>
+        <li><strong>Review dates.</strong> <code>last_reviewed_on</code> plus
+          <code>review_in</code>, compared with December 6.</li>
+      </ul>
+
+      <div class="cta">
+        <a class="button" href="./#try-it">Try it</a>
+        <a href="./">Back to Docsworth</a>
+      </div>
+    </main>
+
+    <footer>
+      The core is open source under Apache-2.0. Measured with its <code>freshness</code> command.
+    </footer>
+  </div>
+</body>
+</html>
