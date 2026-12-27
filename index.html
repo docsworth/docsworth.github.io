@@ -161,8 +161,9 @@
         <li>Each page has one owning team, enforced through CODEOWNERS, and a review SLA.</li>
         <li>The MCP server lets agents cite only canonical pages within their SLA. Anything
           else comes back excluded, with its owner.</li>
-        <li>Docsworth never writes to your default branch: changes and verifications are pull
-          requests to the owning team.</li>
+        <li>Docsworth never writes to your default branch. Changes are pull requests to the
+          owning team. Re-verifying a page doesn't need one: the record goes on a branch of its
+          own.</li>
         <li>It runs on your machines with your GitHub identity. No hosted service, no
           telemetry, and agent reads are never metered.</li>
       </ul>
