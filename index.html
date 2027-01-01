@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Docsworth: agents cite only verified runbooks</title>
-<meta name="description" content="Docsworth is a knowledge layer for coding agents. Agents cite only the runbooks a team owns and has verified, and say who owns the rest.">
-<meta property="og:title" content="Docsworth">
-<meta property="og:description" content="Agents cite only the runbooks a team owns and has verified. For the rest, they say who owns it.">
+<title>Docsworth: a lightweight wiki for your team and its coding agents</title>
+<meta name="description" content="A lightweight wiki in your own git repo, for your team and its coding agents. Each page has an owner and can name the files it describes, and says so when one changes.">
+<meta property="og:title" content="A lightweight wiki for your team and its coding agents">
+<meta property="og:description" content="Markdown in your own git repo. People edit it in a web app, agents read it over MCP, and it says when a page may be wrong.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docsworth.github.io/">
-<meta property="og:image" content="https://docsworth.github.io/og.png">
+<meta property="og:image" content="https://docsworth.github.io/og-wiki.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Claude Code declining to cite an overdue runbook, and naming the platform team as its owner">
+<meta property="og:image:alt" content="A runbook in Docsworth, marked as changed since, with the lines that changed in the script it follows">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="logo-small.svg">
@@ -74,6 +74,17 @@
     display: block; width: 100%; height: auto; aspect-ratio: 8 / 9;
     border-radius: 6px; border: 1px solid var(--rule); background: #1e1e2e;
   }
+  /* Pictures of the app are wider than the text, where there's room. */
+  figure.wide { width: min(62rem, 100vw - 32px); margin-left: 50%; transform: translateX(-50%); }
+  figure.wide figcaption { max-width: 40rem; margin-inline: auto; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--rule); }
+  figure.wide video { aspect-ratio: 16 / 9; }
+  /* On a phone, the part that matters, large enough to read: the page's own column, or the editor's. */
+  @media (max-width: 40rem) {
+    figure picture { display: block; overflow: hidden; border-radius: 6px; border: 1px solid var(--rule); }
+    figure picture img { width: 189%; max-width: none; margin-left: -41%; border: 0; border-radius: 0; }
+    figure.from-left picture img { margin-left: 0; }
+  }
   figcaption { font-size: .875rem; color: var(--muted); margin-top: .6rem; }
   p { margin: 0 0 1.25rem; }
   ul { margin: 0 0 1.25rem; padding-left: 1.25rem; }
@@ -132,28 +143,66 @@
     </header>
 
     <main>
-      <h1>Agents cite only the runbooks a team owns and has verified. <span class="rest">For the rest, they say who owns it.</span></h1>
+      <h1>A lightweight wiki for your team and its coding agents. <span class="rest">It says when a page may be wrong.</span></h1>
 
-      <figure>
-        <video src="demo.mp4" poster="demo-poster.png" autoplay muted loop playsinline controls preload="metadata"
-          aria-label="Claude Code answers a rollback question from a verified runbook, then declines to cite an overdue scaling runbook and names the platform team as its owner"></video>
-        <figcaption>A real Claude Code session with the Docsworth plugin, on our example repo. The
-          answers are unedited; only the idle time is cut. The rollback runbook was verified on
-          October 10, so it's cited. The cluster-scaling runbook was due for review on October 30,
-          so it isn't, and the agent names its owner instead.</figcaption>
+      <p>Docsworth keeps runbooks, decisions and service docs as markdown in your own git repository. People read and
+        edit them in a web app. Claude Code and other agents read the same pages through an MCP server. Each page has
+        one owning team, a review date and, if you name them, the files it describes.</p>
+
+      <figure class="wide">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="media/page-dark.webp">
+          <img src="media/page-light.webp" width="2528" height="1568" alt="A runbook in the web app, with its diagram, its owner, the day it was verified and the file it was checked against">
+        </picture>
+        <figcaption>The web app, on example data. This page was checked against a file in another repository, which hasn't changed since.</figcaption>
       </figure>
 
-      <p>Your coding agents already read your runbooks. They can't tell a page verified last
-        month from one nobody has touched in a year, so they cite both with the same
-        confidence. Docsworth keeps your runbooks as markdown in your own repository, gives
-        every page an owner and a review date, and lets agents cite only the pages that are
-        current.</p>
-      <p>See it at four moments in a runbook's life, each a real session:
-        <a href="use-cases.html">during an incident, after one, at review time, and on day one</a>.</p>
+      <h2>It checks pages against what they describe</h2>
+      <p>This rollback runbook follows a script in another repository. Three lines were added to the script after the
+        runbook was verified, so the page says so and shows them. An agent that reads the page is told too.</p>
+      <figure class="wide">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="media/source-dark.webp">
+          <img src="media/source-light.webp" width="2528" height="1568" loading="lazy" alt="The rollback runbook, marked as changed since, with the lines that changed in the script it follows">
+        </picture>
+        <figcaption>A warning, not a verdict: the page can still be cited, and its team decides whether it's still right. Files in other repositories are checked where your pages are on GitHub.</figcaption>
+      </figure>
+
+      <h2>Agents read it natively</h2>
+      <p>Your agents can't tell a page verified last month from one nobody has touched in a year, so they cite both with
+        the same confidence. Through Docsworth they cite only what a team has verified. For the rest, they name the team
+        to ask.</p>
+      <figure class="wide">
+        <video src="media/loop.mp4" poster="media/loop-poster.jpg" autoplay muted loop playsinline controls preload="metadata"
+          aria-label="Claude Code won't use a scaling runbook past its review date. A platform owner verifies it in the web app, and the same session then gives its steps"></video>
+        <figcaption>Claude Code won't use a runbook that's past its review date. Its owner confirms it in the web app, and
+          the same session then gives the steps. One real session on example data, with only the waiting cut.
+          <a href="use-cases.html">Four more, at other moments in a runbook's life</a>.</figcaption>
+      </figure>
+
+      <h2>People write in it like any wiki</h2>
+      <p>Type <code>/</code> for a table, a warning or a diagram, and see the page as you write. Saving opens a pull
+        request for the team that owns it.</p>
+      <figure class="wide from-left">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="media/editor-dark.webp">
+          <img src="media/editor-light.webp" width="2528" height="1568" loading="lazy" alt="Editing a runbook: markdown with an insert menu on the left, a live preview on the right">
+        </picture>
+        <figcaption>The editor, with its insert menu open. Each page stays a plain markdown file.</figcaption>
+      </figure>
+
+      <p>A folder of one kind of page, such as incidents, services or decisions, opens as a table or a board.</p>
+      <figure class="wide">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="media/board-dark.webp">
+          <img src="media/board-light.webp" width="2528" height="1568" loading="lazy" alt="A folder of incidents as a board, grouped into open, fixing and closed">
+        </picture>
+        <figcaption>Incidents by state. The fields are in each page's own frontmatter.</figcaption>
+      </figure>
 
       <h2>How it works</h2>
       <ul>
-        <li>Runbooks are markdown in your own GitHub repository.</li>
+        <li>Pages are markdown in your own GitHub repository.</li>
         <li>Each page has one owning team, enforced through CODEOWNERS, and a review SLA.</li>
         <li>The MCP server lets agents cite only canonical pages within their SLA. Anything
           else comes back excluded, with its owner.</li>
