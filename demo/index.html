@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Docsworth: an example wiki</title>
+    <meta name="description" content="An example Docsworth wiki to click through in your browser, with nothing to install.">
+    <link rel="canonical" href="https://docsworth.github.io/demo/">
+    <style>
+body { margin: 0; }
+.example-bar { display: flex; align-items: center; gap: 2px 20px; min-height: 36px; padding: 6px 20px; border-bottom: 1px solid var(--dw-line); background: var(--dw-code); color: var(--dw-fg); font-size: 13px; line-height: 1.4; }
+.example-bar p { margin: 0; }
+.dw .example-bar a { text-decoration: underline; text-underline-offset: 2px; }
+.example-bar .example-own { margin-left: auto; white-space: nowrap; }
+.example-own a { font-weight: 600; }
+.dw .example-bar code { font-size: 12px; background: var(--dw-surface); user-select: all; }
+/* The editor fills a computer's window: the bar's height comes off it, in place of the margin it usually has. */
+@media (min-width: 901px) and (min-height: 501px) { .dw .dw-body > .dw-main:has(> .dw-edit-page) { height: calc(100dvh - var(--dw-header-h) - 36px); } }
+/* What goes as it narrows, so that it stays one line, in Linux's wide fonts too, down to where it may be two. */
+@media (max-width: 1399px) { .example-bar .example-day { display: none; } }
+@media (max-width: 1279px) { .example-own span { display: none; } }
+@media (max-width: 999px) { .example-bar span { display: none; } }
+@media (max-width: 900px) { .example-bar { flex-wrap: wrap; } }
+@media (max-width: 640px) { .example-bar { padding: 6px 16px; } .example-bar p:first-child { flex-basis: 100%; } }
+@media print { .example-bar { display: none; } }
+    </style>
+    <!-- What a phone's own bars take, round the installed app: each is a theme's --dw-bg (applyTheme says which). -->
+    <meta name="theme-color" data-for="light" media="(prefers-color-scheme: light)" content="#fbfbfa" />
+    <meta name="theme-color" data-for="dark" media="(prefers-color-scheme: dark)" content="#161615" />
+    <link rel="icon" type="image/svg+xml" href="/demo/assets/logo-small-aAkELvS7.svg" />
+    <script type="module" crossorigin src="/demo/assets/index-Dl4bBYBy.js"></script>
+    <link rel="stylesheet" crossorigin href="/demo/assets/index-pCR4MNDr.css">
+  </head>
+  <body class="dw">
+    <aside class="example-bar"><p><b>Example wiki<span class="example-day">, as of January 2, 2027</span>.</b> Nothing you type leaves this page.</p> <p>Start with <a href="/demo/p/rb-rollback-deploy">Roll back a deploy</a><span>: its script has changed since</span>.</p> <p class="example-own"><a href="https://docsworth.github.io/#set-up">Set up your own</a><span>: <code>npx @docsworth/cli@latest init --local</code></span></p></aside>
+    <script src="/demo/assets/example-page-DCMDMYFe.js" data-server="/demo/assets/example-server-C-iCrDd-.js" data-wiki="/demo/assets/acme-121c33fb.json" data-now="2027-01-02T17:00:00.000Z" data-base="/demo/"></script>
+    <div id="app"></div>
+    <noscript>This example is an app, and needs JavaScript.</noscript>
+  </body>
+</html>
