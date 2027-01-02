@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check Prometheus runbook_url links in CI · Docsworth</title>
+<meta name="description" content="Find the Prometheus alerts whose runbook_url leads to a file that isn't there, or that have no runbook: one command or a GitHub Action, with no setup. In 17 public rule sets, at least 43 of 2,549 alerts linked to a page that isn't there.">
+<link rel="canonical" href="https://docsworth.github.io/alert-runbooks.html">
+<meta property="og:title" content="Check Prometheus runbook_url links in CI">
+<meta property="og:description" content="Find the Prometheus alerts whose runbook_url leads to a file that isn't there, or that have no runbook: one command or a GitHub Action, with no setup. In 17 public rule sets, at least 43 of 2,549 alerts linked to a page that isn't there.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://docsworth.github.io/alert-runbooks.html">
+<meta property="og:image" content="https://docsworth.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="logo-small.svg">
+<style>
+  /* One file, system fonts, no scripts, no cookies, no analytics. */
+  :root {
+    --paper: #f7f3ea;
+    --ink: #1f1c17;
+    --muted: #5e584d;
+    --rule: #ddd5c4;
+    --accent: #7a2331;
+    --accent-ink: #fbf7ef;
+    --card: #fffdf8;
+    --code: #efe9dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16140f;
+      --ink: #ece6d8;
+      --muted: #b0a794;
+      --rule: #3a352b;
+      --accent: #e3a1aa;
+      --accent-ink: #1c1712;
+      --card: #1f1c16;
+      --code: #2a261e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 42rem; margin: 0 auto; padding: 0 16px; }
+  header { padding: 2.5rem 0 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  header nav a { font-size: .95rem; }
+  .mark {
+    display: inline-flex; align-items: center; gap: .55rem;
+    font: 600 1.25rem/1 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    letter-spacing: .01em;
+  }
+  .mark img { display: block; }
+  main { padding: 3rem 0 2.5rem; }
+  h1 {
+    font: 600 clamp(1.9rem, 5.2vw, 2.7rem)/1.15 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    letter-spacing: -.01em;
+    margin: 0 0 2rem;
+    text-wrap: balance;
+  }
+  h1 .rest { color: var(--muted); }
+  h2 {
+    font: 600 1.35rem/1.25 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    margin: 2.5rem 0 1rem;
+  }
+  p { margin: 0 0 1.25rem; }
+  ul { margin: 0 0 1.25rem; padding-left: 1.25rem; }
+  li { margin: 0 0 .4rem; }
+  pre {
+    background: var(--code);
+    border-radius: 4px;
+    padding: .8rem 1rem;
+    margin: 0 0 1.25rem;
+    font: .85rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  code { font: .9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 1.75rem 0 0; }
+  .button {
+    display: inline-block;
+    background: var(--accent); color: var(--accent-ink);
+    font-weight: 600; text-decoration: none;
+    padding: .7rem 1.2rem; border-radius: 4px;
+  }
+  .button:hover { filter: brightness(1.08); }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 1.25rem 0 2.5rem;
+    font-size: .875rem; color: var(--muted);
+  }
+  /* One meter per finding, its figure in text beside it. */
+  :root { --bar: #9b3043; --track: #e9e2d3; }
+  @media (prefers-color-scheme: dark) { :root { --bar: #cf6676; --track: #2a261e; } }
+  .meters { list-style: none; padding: 0; margin: 0 0 1.25rem; }
+  .meters li { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr 7.5rem; align-items: center; gap: .5rem 1rem; margin: 0 0 .7rem; }
+  .meters .bar { height: .7rem; background: var(--track); border-radius: 3px; overflow: hidden; }
+  .meters .bar span { display: block; height: 100%; background: var(--bar); border-radius: 0 3px 3px 0; }
+  .meters .fig { text-align: right; font-variant-numeric: tabular-nums; }
+  .meters .us { font-weight: 700; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .meters small { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); }
+  @media (max-width: 34rem) {
+    .meters li { grid-template-columns: 1fr 7.5rem; }
+    .meters .bar { grid-column: 1 / -1; grid-row: 2; }
+  }
+  .small { font-size: .875rem; color: var(--muted); }
+
+  /* What the command printed, a line for each alert: it scrolls sideways where there's no room. */
+  pre.printed { white-space: pre; overflow-wrap: normal; overflow-x: auto; font-size: .8rem; }
+  @media (max-width: 34rem) { pre.yaml { white-space: pre; overflow-wrap: normal; overflow-x: auto; font-size: .75rem; } }
+  pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .states { padding: 0; margin: 0 0 1.25rem; }
+  .states dt { font: 600 .9rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .states dd { margin: 0 0 .7rem; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="mark" href="./" style="color: inherit; text-decoration: none">
+        <img src="logo-small.svg" width="28" height="28" alt="">
+        Docsworth
+      </a>
+      <nav><a href="use-cases.html">Use cases</a> &nbsp; <a href="https://github.com/docsworth/docsworth">GitHub</a></nav>
+    </header>
+
+    <main>
+      <h1>Check every Prometheus alert's runbook_url in CI. <span class="rest">One command, for runbooks kept in git.</span></h1>
+
+      <p>An alert fires at 3 a.m., and its <code>runbook_url</code> opens a 404. To find those links first, run
+        this in the repository that holds your rules. It needs Node 22.12 or later.</p>
+<pre>npx @docsworth/cli@latest alerts path/to/rules</pre>
+
+      <p>It reads Prometheus, Loki and Grafana rule files and <code>PrometheusRule</code> manifests, compares each
+        link with the files in the repository, and prints each alert's verdict, the dead links first. It writes nothing, and
+        opens no link:</p>
+<pre class="printed" tabindex="0" aria-label="The start of what the command printed for three example alerts">dead   CheckoutSlow (critical)    rules/shop.yml  no file at runbooks/slow.md
+none   PaymentsWaiting (warning)  rules/shop.yml  no runbook
+found  CheckoutErrors (critical)  rules/shop.yml  runbooks/errors.md
+
+3 alerts: 1 found, 1 dead, 1 with no runbook</pre>
+
+      <dl class="states">
+        <dt>dead</dt>
+        <dd>The link names a file of this repository, or a page of a docs site made from it, and there's no such file. (<a href="#dead">One more case</a>.)</dd>
+        <dt>none</dt>
+        <dd>The alert has no runbook link.</dd>
+        <dt>elsewhere</dt>
+        <dd>The link leads out of the repository, or can't be read: a wiki, another repository, a tag, a template
+          that isn't filled in. It's counted, and not checked. Alerts like that are grouped, a line for each reason and place, and
+          the line says what would let them be checked.</dd>
+        <dt>found</dt>
+        <dd>The file is there. Where the link names a section and the page has none by that name, the line says so.</dd>
+      </dl>
+
+      <p>Links into another repository are all &ldquo;elsewhere&rdquo; until you clone it and point there. It's the same for
+        runbooks on a website that Hugo or MkDocs makes: clone the repository it's made from. And a Helm chart has to be
+        rendered first:</p>
+<pre># the runbooks are in another repository, cloned beside this one
+npx @docsworth/cli@latest alerts path/to/rules --dir ../runbooks
+
+# the rules are in a Helm chart
+helm template my-chart | npx -y @docsworth/cli@latest alerts -</pre>
+
+      <h2>On every pull request</h2>
+      <p>With GitHub Actions:</p>
+<pre class="yaml">name: runbooks
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  runbooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docsworth/docsworth@v0.11.0
+        with:
+          check: alerts
+          path: path/to/rules</pre>
+      <p>It fails while any link is dead, and says so on the rule's own line. It fails on a rules file it can't read,
+        too. Links that lead elsewhere pass. So do alerts with no runbook, which are listed, so the first run isn't red
+        for a backlog of those. Once yours have runbooks, add
+        <code>require-runbook: critical,page</code> to fail on any alert of those severities that hasn't, or if no alert
+        is of one. It needs no token. <a href="https://github.com/docsworth/docsworth/blob/main/docs/github-action.md">Its page</a> has the
+        rest, such as runbooks in another repository.</p>
+      <p>In any other CI, <code>--fail</code> sets the exit code. It fails on alerts with no runbook too, so
+        say which severities to check. Alerts of other severities are left out, with their dead links:</p>
+<pre>npx -y @docsworth/cli@latest alerts path/to/rules --severity critical,page --fail</pre>
+
+      <h2>What we found in 17 public rule sets</h2>
+      <p>On January 2, 2027, we ran it on 17 public sets of alert rules that link to runbooks, 2,549 alerts in
+        all.</p>
+      <ul class="meters">
+        <li><span>Dead<small>at least: there's no page where the link leads</small></span><span class="bar" aria-hidden="true"><span style="width:1.7%"></span></span><span class="fig">43 of 2,549</span></li>
+        <li><span>No runbook<small>the alert has no link at all</small></span><span class="bar" aria-hidden="true"><span style="width:7.0%"></span></span><span class="fig">179 of 2,549</span></li>
+        <li><span>Elsewhere<small>not checked, so some may be dead too; over half are templates with no address yet</small></span><span class="bar" aria-hidden="true"><span style="width:10.6%"></span></span><span class="fig">269 of 2,549</span></li>
+        <li><span>Found, but not the section<small>the page opens at its top</small></span><span class="bar" aria-hidden="true"><span style="width:49.2%"></span></span><span class="fig">1,255 of 2,549</span></li>
+        <li><span>Found</span><span class="bar" aria-hidden="true"><span style="width:31.5%"></span></span><span class="fig">803 of 2,549</span></li>
+      </ul>
+      <p>One set holds 1,986 of the alerts, and none of the dead links. In the other 16 sets, 43 of 563 alerts have a
+        dead link, and 136 have no runbook. Both are bunched: 27 of the dead ones are in one set, and 90 of those with no
+        runbook in another.</p>
+      <p>The dead links are in five of the sets, and lead to 37 pages. None of the 37 was ever on the default branch of
+        the repository it should be in, by that branch's history. So nobody moved or deleted them there. The link came first, and
+        the page never followed. Two things we saw on the way:</p>
+      <ul>
+        <li>In one project, a script gives each critical alert that has no link one made from its name, whether or
+          not there's a page.</li>
+        <li>Another repository's tests do open every link. But a site can be down for a moment, so they're written not to fail
+          on one that doesn't open. A file in git is there or it isn't, so a check on files can fail a build.</li>
+      </ul>
+
+      <h2 id="dead">What counts as dead, and what doesn't</h2>
+      <ul>
+        <li><strong>A missing section isn't a missing runbook.</strong> 1,255 of the links name a section that
+          their page doesn't have, nearly all of them in one set, where most links end in the same section name.
+          The reader lands at the top of the right page, so it's found. It's dead only where the section is named after
+          the alert, and the page never mentions that alert.</li>
+        <li><strong>A link to a tag, a commit or some other branch isn't judged.</strong> The file may well be there. Links to
+          the default branch are, and to the one you checked out.</li>
+        <li><strong>A bare path is judged only where it's clearly a file's.</strong> <code>runbooks/disk.md</code> is, if
+          there's a <code>runbooks</code> folder. <code>runbooks/disk/</code> may be a route on a docs site, so it counts as
+          elsewhere where nothing is there. A full GitHub or GitLab address of a file here needs no such clue.</li>
+        <li><strong>On a docs site, only a plain one can have a dead link.</strong> A setting or a plugin can move a page, or make
+          one as the site is built. Where the site's config or pages have anything we don't know to be harmless, a link with no page
+          counts as elsewhere. It can't know of a page that your build makes in some other way, if git neither has it nor ignores
+          it: a link to that can come out dead. We ran it on the addresses in the live sitemaps of 20 Hugo and MkDocs sites. None came out dead, but
+          most came out elsewhere, and only three of the sites were plain enough for a dead one.</li>
+      </ul>
+
+      <h2>What it can't tell you</h2>
+      <ul>
+        <li><strong>Whether a link to a wiki works,</strong> or to any website that Hugo or MkDocs doesn't make from files in
+          git. If that's where your runbooks are, use
+          <a href="https://cloudflare.github.io/pint/checks/rule/link.html">pint's <code>rule/link</code> check</a>: once you
+          configure it, it requests each link that matches your pattern. (<code>promtool check rules</code> checks that the rules are valid, not
+          where their links lead.)</li>
+        <li><strong>Whether the runbook is any good, or still true.</strong> A file being there says nothing of that. It's what
+          the rest of <a href="./">Docsworth</a> is for: each page gets an owner and a review date, and is marked when a file
+          you've said it describes changes.</li>
+        <li><strong>Which alerts should have a runbook.</strong> That's for you to say, by severity.</li>
+        <li><strong>What's in a template that isn't rendered yet.</strong> It lists the rules files it couldn't read. In the 17
+          sets there was one.</li>
+      </ul>
+
+      <h2 id="method">How we measured</h2>
+      <ul class="small">
+        <li><strong>The sets.</strong> We cloned each set's rules at the newest commit that day, and the repository most of
+          its links lead to, or that the site they lead to is made from. Four sets came from a public collection of such
+          rules, and not from the project itself. Ten link to one repository of runbooks that they share. They're examples, not
+          a random sample. We ran 20, and left three out of the
+          counts because few or none of their alerts link to a runbook: 1,880 of their 1,900 have none, and one of the three
+          is a library of example rules.</li>
+        <li><strong>The counts.</strong> An alert name with one link counts once, however many rules it has. The
+          same alert at two severities, with the same link, is one.</li>
+        <li><strong>What we checked.</strong> The 126 links of one set lead to a website, and we opened them all: the 27
+          dead ones answer 404, and the other 99 open. We checked the other 16 dead links, and 23 other verdicts, some
+          of each kind, drawn at random from all 20 sets, against the rule as it's written and the files on disk. Every one was right. But we had
+          corrected the tool on these same sets, so yours may hold something it gets wrong. An AI agent, Claude, did the
+          checking, not the projects' maintainers.</li>
+        <li><strong>At least 43.</strong> The 269 links that lead elsewhere weren't opened, and the file we couldn't read may hold
+          more.</li>
+        <li><strong>We don't name the projects.</strong> The point isn't any one of them, and the links may have been fixed
+          since.</li>
+      </ul>
+
+      <div class="cta">
+        <a class="button" href="https://github.com/docsworth/docsworth/blob/main/docs/github-action.md">Set up the Action</a>
+        <a href="docs-drift.html">When code changes, do the docs go wrong?</a>
+      </div>
+    </main>
+
+    <footer>
+      The core is open source under Apache-2.0. Measured with its <code>alerts</code> command.
+    </footer>
+  </div>
+</body>
+</html>
