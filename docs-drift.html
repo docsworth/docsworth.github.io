@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>When code changes, do the docs that link to it go wrong? · Docsworth</title>
-<meta name="description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and misses about one in four.">
+<meta name="description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and misses about one in four, or one in six with every link watched.">
 <link rel="canonical" href="https://docsworth.github.io/docs-drift.html">
 <meta property="og:title" content="When code changes, do the docs that link to it go wrong?">
-<meta property="og:description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and misses about one in four.">
+<meta property="og:description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and misses about one in four, or one in six with every link watched.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docsworth.github.io/docs-drift.html">
 <meta property="og:image" content="https://docsworth.github.io/og.png">
@@ -150,20 +150,21 @@
         as far as we could tell, nearly every single change was harmless to the page. An alert for each one
         would have been wrong more than nine times in ten, and people stop reading alerts like that.</p>
 
-      <h2>Watching only the linked lines is quieter, and misses about one in four</h2>
+      <h2>Watching only the linked lines is quieter, and misses too much</h2>
       <p>The obvious fix is to ignore the rest of the file, and look only when the lines you linked to
-        change.</p>
+        change. We tried it with the link we followed, and with every line the page links to in that file.</p>
       <div class="scroll">
         <table>
           <thead><tr><th>You look when</th><th class="n">Alerts</th><th class="n">That mattered</th><th class="n">Missed</th></tr></thead>
           <tbody>
             <tr><td>the file changes</td><td class="n">2,317</td><td class="n">69 (3%)</td><td class="n">none we know of</td></tr>
-            <tr><td>the linked lines change</td><td class="n">131</td><td class="n">53 (40%)</td><td class="n">at least 16 of 69</td></tr>
+            <tr><td>any lines the page links to change</td><td class="n">308</td><td class="n">57 (19%)</td><td class="n">at least 12 of 69</td></tr>
+            <tr><td>the lines of that one link change</td><td class="n">131</td><td class="n">53 (40%)</td><td class="n">at least 16 of 69</td></tr>
           </tbody>
         </table>
       </div>
-      <p>That's far fewer alerts, and far better ones. But in the 16 it missed, the page said more about
-        the file than the lines it linked to:</p>
+      <p>Both give far fewer alerts, and better ones. But in the changes they missed, the page said more
+        about the file than the lines it linked to:</p>
       <ul>
         <li>A cloud setup guide named the machine size its example starts. The example moved to one
           twice as large. The guide links to three places in that file, and none of them changed.</li>
@@ -183,7 +184,7 @@
           </tbody>
         </table>
       </div>
-      <p>The last column falls only because two changes in the same quarter are one alert. What you
+      <p>Fewer matter only because several changes between two looks become one alert. What you
         lose is time: the page stays wrong for longer. That may be fine for a design overview. It isn't
         for a runbook.</p>
 
@@ -203,8 +204,8 @@
       <p>In Docsworth a page lists the files it describes. When one changes after someone verified the
         page, the page says so and shows the change, and a coding agent that reads the page is told too.
         We meant to let a page name just the lines. So we set a bar before looking at any result: at most
-        half the alerts, and at least nine in ten of those that matter. It gave 6% of the alerts and kept
-        77%, so we didn't build it.</p>
+        half the alerts, and at least nine in ten of those that matter. Watching the lines of one link gave 6% of the alerts
+        and kept 77%. Watching every line the page links to gave 13% and kept 83%. So we didn't build it.</p>
       <p>To list the files that your own docs name and that are gone, run this on the folder that holds
         them. It reads git only, and writes nothing:</p>
 <pre>npx @docsworth/cli@latest freshness docs</pre>
