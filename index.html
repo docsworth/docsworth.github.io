@@ -102,6 +102,8 @@
   }
   code { font: .9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
   .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 1.75rem 0 0; }
+  .cta.hero { margin: 0 0 2.25rem; }
+  .cta.hero span { font-size: .95rem; color: var(--muted); }
   .button {
     display: inline-block;
     background: var(--accent); color: var(--accent-ink);
@@ -150,6 +152,11 @@
       <p>Docsworth keeps runbooks, decisions and service docs as markdown in your own git repository. People read and
         edit them in a web app. Claude Code and other agents read the same pages through an MCP server. Each page has
         one owning team, a review date and, if you name them, the files it describes.</p>
+
+      <div class="cta hero">
+        <a class="button" href="demo/">Try it in your browser</a>
+        <span>An example wiki, with nothing to install. Or <a href="#set-up">set up your own</a>.</span>
+      </div>
 
       <figure class="wide">
         <picture>
@@ -251,6 +258,12 @@
         repeated the stale page in none of 99 answers. <a href="benchmark.html#round-3">Round 3</a>.</p>
 
       <h2 id="try-it">Try it</h2>
+      <p>The example wiki runs in this browser, with nothing to install and no account. Start with its rollback
+        runbook, which is marked because the script it describes has changed. Then search, and open the editor. It's
+        read-only, and nothing you type leaves the page.</p>
+      <div class="cta hero">
+        <a class="button" href="demo/">Try it in your browser</a>
+      </div>
       <p id="set-up">To see your own pages in Docsworth on your computer, with no GitHub, you need Node 22.12 or later. The
         second step edits your files: it adds a few lines to the top of each page, and can rewrite links in it. So commit
         first, or use a copy. Then, in the folder that holds your <code>docs</code> folder:</p>
