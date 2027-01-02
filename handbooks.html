@@ -156,6 +156,10 @@
       <p>An unchanged page may still be right. Git dates changes, not reviews. That cuts both
         ways, as the rest of this page shows.</p>
 
+      <p><strong>To find the stale docs in your own repository,</strong> run this on the folder that
+        holds them. It reads git only: no setup, no account, and it writes nothing.</p>
+<pre>npx @docsworth/cli@latest freshness docs</pre>
+
       <h2>The spread</h2>
       <p>The total hides how different the twelve are. Four have nothing older than a year. Three
         have more than half their pages untouched for a year, and two of those have most of them
@@ -208,11 +212,10 @@
         something that notices when the date passes, before an agent quotes the page.</p>
 
       <h2>Check your own</h2>
-      <p>Run this in any git repository, on the folder that holds your pages. It reads git only:
-        no setup, no config, and it writes nothing.</p>
-<pre>npx @docsworth/cli@latest freshness docs</pre>
-      <p>It prints the same counts as above, folder by folder, and the oldest page. That's how
-        these numbers were made.</p>
+      <p>The command near the top of this page prints the same counts as above, folder by folder,
+        and the oldest page. That's how these numbers were made. It also lists the files your pages
+        name that are gone from the repository. It needs the full history, so in a shallow clone run
+        <code>git fetch --unshallow</code> first.</p>
       <p>Docsworth is the other half: each page gets an owning team and a review date, and agents
         cite only pages verified within it. A page past its date is left out, with its owner
         named, instead of quoted.</p>
