@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>When code changes, do the docs that link to it go wrong? · Docsworth</title>
-<meta name="description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and misses about one in four, or one in six with every link watched.">
+<meta name="description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and still misses at least 12 of the 69 that mattered.">
 <link rel="canonical" href="https://docsworth.github.io/docs-drift.html">
 <meta property="og:title" content="When code changes, do the docs that link to it go wrong?">
-<meta property="og:description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and misses about one in four, or one in six with every link watched.">
+<meta property="og:description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and still misses at least 12 of the 69 that mattered.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docsworth.github.io/docs-drift.html">
 <meta property="og:image" content="https://docsworth.github.io/og.png">
@@ -219,7 +219,8 @@
           docs' history, so links that were later fixed or removed count too. At most ten for each
           docs repository, two for each page and one for each file, drawn at random. No blogs,
           changelogs or release notes. We left out 330 links that were gone within four weeks. Some of those
-          may have been removed because they went wrong, so the counts could be off either way. 23 links from four
+          may have been removed because they went wrong, so the counts could be off either way. Another 55 were left out because their file, lines or commit couldn't
+          be found, or the lines had changed by the day the link was written. 23 links from four
           more repositories were replayed but not read, and aren't counted. We don't name the projects: the point isn't any one of them, and
           the pages may have been corrected since.</li>
         <li><strong>The replay.</strong> Once a week from the day the link was written until it left the
