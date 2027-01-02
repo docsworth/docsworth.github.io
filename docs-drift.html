@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When code changes, do the docs that link to it go wrong? · Docsworth</title>
+<meta name="description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and still misses at least 12 of the 69 that mattered.">
+<link rel="canonical" href="https://docsworth.github.io/docs-drift.html">
+<meta property="og:title" content="When code changes, do the docs that link to it go wrong?">
+<meta property="og:description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and still misses at least 12 of the 69 that mattered.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://docsworth.github.io/docs-drift.html">
+<meta property="og:image" content="https://docsworth.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="logo-small.svg">
+<style>
+  /* One file, system fonts, no scripts, no cookies, no analytics. */
+  :root {
+    --paper: #f7f3ea;
+    --ink: #1f1c17;
+    --muted: #5e584d;
+    --rule: #ddd5c4;
+    --accent: #7a2331;
+    --accent-ink: #fbf7ef;
+    --card: #fffdf8;
+    --code: #efe9dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16140f;
+      --ink: #ece6d8;
+      --muted: #b0a794;
+      --rule: #3a352b;
+      --accent: #e3a1aa;
+      --accent-ink: #1c1712;
+      --card: #1f1c16;
+      --code: #2a261e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 42rem; margin: 0 auto; padding: 0 16px; }
+  header { padding: 2.5rem 0 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  header nav a { font-size: .95rem; }
+  .mark {
+    display: inline-flex; align-items: center; gap: .55rem;
+    font: 600 1.25rem/1 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    letter-spacing: .01em;
+  }
+  .mark img { display: block; }
+  main { padding: 3rem 0 2.5rem; }
+  h1 {
+    font: 600 clamp(1.9rem, 5.2vw, 2.7rem)/1.15 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    letter-spacing: -.01em;
+    margin: 0 0 2rem;
+    text-wrap: balance;
+  }
+  h1 .rest { color: var(--muted); }
+  h2 {
+    font: 600 1.35rem/1.25 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    margin: 2.5rem 0 1rem;
+  }
+  p { margin: 0 0 1.25rem; }
+  ul { margin: 0 0 1.25rem; padding-left: 1.25rem; }
+  li { margin: 0 0 .4rem; }
+  pre {
+    background: var(--code);
+    border-radius: 4px;
+    padding: .8rem 1rem;
+    margin: 0 0 1.25rem;
+    font: .85rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  code { font: .9em ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 1.75rem 0 0; }
+  .button {
+    display: inline-block;
+    background: var(--accent); color: var(--accent-ink);
+    font-weight: 600; text-decoration: none;
+    padding: .7rem 1.2rem; border-radius: 4px;
+  }
+  .button:hover { filter: brightness(1.08); }
+  a { color: var(--accent); text-underline-offset: .18em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 1.25rem 0 2.5rem;
+    font-size: .875rem; color: var(--muted);
+  }
+  /* One meter per finding, its figure in text beside it. */
+  :root { --bar: #9b3043; --track: #e9e2d3; }
+  @media (prefers-color-scheme: dark) { :root { --bar: #cf6676; --track: #2a261e; } }
+  .meters { list-style: none; padding: 0; margin: 0 0 1.25rem; }
+  .meters li { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr 7.5rem; align-items: center; gap: .5rem 1rem; margin: 0 0 .7rem; }
+  .meters .bar { height: .7rem; background: var(--track); border-radius: 3px; overflow: hidden; }
+  .meters .bar span { display: block; height: 100%; background: var(--bar); border-radius: 0 3px 3px 0; }
+  .meters .fig { text-align: right; font-variant-numeric: tabular-nums; }
+  .meters .us { font-weight: 700; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .meters small { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); }
+  @media (max-width: 34rem) {
+    .meters li { grid-template-columns: 1fr 7.5rem; }
+    .meters .bar { grid-column: 1 / -1; grid-row: 2; }
+  }
+  .small { font-size: .875rem; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; margin: 0 0 1.25rem; font-size: .9rem; }
+  th, td { text-align: left; vertical-align: top; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; margin: 0 0 1.25rem; }
+  .scroll table { margin: 0; }
+  .scroll table.wide { min-width: 40rem; }
+  ol.sources { font-size: .8rem; color: var(--muted); padding-left: 1.5rem; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="mark" href="./" style="color: inherit; text-decoration: none">
+        <img src="logo-small.svg" width="28" height="28" alt="">
+        Docsworth
+      </a>
+      <nav><a href="use-cases.html">Use cases</a> &nbsp; <a href="https://github.com/docsworth/docsworth">GitHub</a></nav>
+    </header>
+
+    <main>
+      <h1>When code changes, do the docs that link to it go wrong? <span class="rest">182 links in 27 open source projects, followed week by week.</span></h1>
+
+      <p>Docs often point at the code they describe, down to the line: &ldquo;the limits are set
+        here&rdquo;. We took 182 such links from the docs of well-known open source projects and followed
+        each one from the day it was written. For the weeks in which the file changed, we looked for changes
+        that made the page wrong: some read closely, most by their commit messages (<a href="#method">how</a>).</p>
+
+      <ul class="meters">
+        <li><span>Links whose file changed<small>at least once since the link was written</small></span><span class="bar" aria-hidden="true"><span style="width:92.9%"></span></span><span class="fig">169 of 182</span></li>
+        <li><span>Links that went wrong<small>at least: some change made the page wrong or misleading, or the code it points to went away</small></span><span class="bar" aria-hidden="true"><span style="width:29.7%"></span></span><span class="fig">54 of 182</span></li>
+        <li><span>Changes that mattered<small>at least, of all the weeks in which a linked file changed</small></span><span class="bar" aria-hidden="true"><span style="width:3%"></span></span><span class="fig">69 of 2,317</span></li>
+      </ul>
+
+      <p>Two things are true at once. At least 54 of the links, about three in ten, went wrong sooner or later. And
+        as far as we could tell, nearly every single change was harmless to the page. An alert for each one
+        would have been wrong more than nine times in ten, and people stop reading alerts like that.</p>
+
+      <h2>Watching only the linked lines is quieter, and misses too much</h2>
+      <p>The obvious fix is to ignore the rest of the file, and look only when the lines you linked to
+        change. We tried it with the link we followed, and with every line the page links to in that file.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>You look when</th><th class="n">Alerts</th><th class="n">That mattered</th><th class="n">Missed</th></tr></thead>
+          <tbody>
+            <tr><td>the file changes, or is gone</td><td class="n">2,317</td><td class="n">69 (3%)</td><td class="n">none we know of</td></tr>
+            <tr><td>any lines the page links to change, or the file is gone</td><td class="n">308</td><td class="n">57 (19%)</td><td class="n">at least 12 of 69</td></tr>
+            <tr><td>the lines of that one link change, or the file is gone</td><td class="n">131</td><td class="n">53 (40%)</td><td class="n">at least 16 of 69</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Both give far fewer alerts, and better ones. But a file that's gone is the easy case, and 24 of
+        the 69 were that. Where the file was still there, watching the lines of the one link caught 29 of 45.
+        In the changes it missed, the page said more about the file than those lines:</p>
+      <ul>
+        <li>A cloud setup guide named the machine size its example starts. The example moved to one
+          twice as large. The guide links to three places in that file, and none of them changed.</li>
+        <li>A page gave the formula for how many jobs run at once. The formula changed, and no line the
+          page links to did.</li>
+        <li>Some pages walk through a whole piece of code and link to one line of it.</li>
+      </ul>
+
+      <h2>Looking less often costs little</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Someone looks</th><th class="n">Alerts</th><th class="n">That mattered</th></tr></thead>
+          <tbody>
+            <tr><td>every week</td><td class="n">2,317</td><td class="n">69 (3%)</td></tr>
+            <tr><td>every 4 weeks</td><td class="n">1,373</td><td class="n">64 (5%)</td></tr>
+            <tr><td>every 13 weeks</td><td class="n">720</td><td class="n">61 (8%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Fewer matter only because several changes between two looks become one alert. What you
+        lose is time: the page stays wrong for longer. That may be fine for a design overview. It isn't
+        for a runbook.</p>
+
+      <h2>What we'd do with this</h2>
+      <ul>
+        <li><strong>Don't fail a build because a linked file changed.</strong> Nearly every time, it
+          would stop someone for nothing.</li>
+        <li><strong>Do flag a file that's gone or moved.</strong> That was 24 of the 69, and a script
+          can tell.</li>
+        <li><strong>Show what changed to whoever reviews the page,</strong> when they review it. They can
+          judge in a minute what a script can't.</li>
+        <li><strong>If you link to a line, mention what else the page relies on.</strong> The next person
+          to change the file can't guess.</li>
+      </ul>
+
+      <h2>What we did with it</h2>
+      <p>In Docsworth a page lists the files it describes. When one changes after someone verified the
+        page, the page says so and shows the change, and a coding agent that reads the page is told too.
+        We meant to let a page name just the lines. So we set a bar before looking at any result: at most
+        half the alerts, and at least nine in ten of those that matter. Watching the lines of the link gave 6% of the alerts
+        and kept 77%, so we didn't build it. We thought of other ways afterwards, and some did better on these
+        same links. They'd have to prove it on new ones.</p>
+      <p>To list the files that your own docs name and that are gone, run this on the folder that holds
+        them. It reads git only, and writes nothing:</p>
+<pre>npx @docsworth/cli@latest freshness docs</pre>
+
+      <h2 id="method">How we measured</h2>
+      <ul class="small">
+        <li><strong>The links.</strong> GitHub links to lines of a file, written in a project's docs since
+          July 2022, that lead to its own code or to another project in the set. We read them from the
+          docs' history, so links that were later fixed or removed count too. At most ten for each
+          docs repository, two for each page and one for each file, drawn at random. No blogs,
+          changelogs or release notes. We left out 330 links that were gone within four weeks. Some of those
+          may have been removed because they went wrong, so the counts could be off either way. Another 55 were left out because their file, lines or commit couldn't
+          be found, or the lines had changed by the day the link was written. 23 links from four
+          more repositories were replayed but not read, and aren't counted. We don't name the projects: the point isn't any one of them, and
+          the pages may have been corrected since.</li>
+        <li><strong>The replay.</strong> Once a week from the day the link was written until it left the
+          page, or until January 2, 2027. A change is a week in which the file isn't what it was the week
+          before.</li>
+        <li><strong>What mattered.</strong> After the change, what the page says about that code is wrong,
+          or so incomplete that someone who followed it would be misled, or the file it points to is gone
+          or moved. Line numbers that no longer match, in a link to a branch, weren't counted.</li>
+        <li><strong>Who judged.</strong> An AI agent, Claude, and not the pages' owners. A smaller model
+          that was shown 40 of the cases without the verdicts agreed on 35. It agreed on 8 of the 12 that
+          had been judged to matter.</li>
+        <li><strong>If our verdicts are right, 3% is the least it can be.</strong> We read 216 changes closely: all 131 that touched
+          the lines of the link or took the file away, and 85 of the others, drawn at random. We screened the remaining 2,101, mostly by
+          their commit messages, and will have missed some. It could be as high as 8%. What we missed would make watching only the linked lines look
+          better here than it is.</li>
+        <li><strong>These are busy projects.</strong> A team's runbook usually names quieter files, so
+          expect fewer alerts there, and perhaps better ones.</li>
+      </ul>
+
+      <div class="cta">
+        <a class="button" href="./#try-it">Try it</a>
+        <a href="handbooks.html">How stale are public handbooks?</a>
+      </div>
+    </main>
+
+    <footer>
+      The core is open source under Apache-2.0.
+    </footer>
+  </div>
+</body>
+</html>
