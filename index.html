@@ -251,7 +251,15 @@
         repeated the stale page in none of 99 answers. <a href="benchmark.html#round-3">Round 3</a>.</p>
 
       <h2 id="try-it">Try it</h2>
-      <p>You need Node 22.12 or later, a GitHub repository for your knowledge, and Claude Code.</p>
+      <p id="set-up">To see your own pages in Docsworth on your computer, with no GitHub, you need Node 22.12 or later. The
+        second step edits your files: it adds a few lines to the top of each page, and can rewrite links in it. So commit
+        first, or use a copy. Then, in the folder that holds your <code>docs</code> folder:</p>
+<pre>npx @docsworth/cli@latest init --local --knowledge-root docs
+npx @docsworth/cli@latest adopt
+npx @docsworth/cli@latest serve</pre>
+      <p>The last opens the web app, or prints its link. Your pages are drafts until someone verifies them. The “changed
+        since” mark pictured above, with the lines that changed, only shows for your pages once they're on GitHub.</p>
+      <p>To set it up for a team and its agents, you need a GitHub repository for your knowledge, and Claude Code.</p>
 <pre>npm install --global @docsworth/cli
 cd your-knowledge-repo
 docsworth init --team platform
