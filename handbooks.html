@@ -212,11 +212,44 @@
       <p>Writing the date down is the easy half. The other half is an owner for each page, and
         something that notices when the date passes, before an agent quotes the page.</p>
 
+      <h2 id="agents-md">Is your AGENTS.md still right?</h2>
+      <p>An <code>AGENTS.md</code> goes out of date like any other page, and agents act on it. Since v0.11.0 the
+        same command checks it, if you run it at the top of the repository:</p>
+<pre>npx @docsworth/cli@latest freshness</pre>
+      <p>Before any ages, it prints:</p>
+      <ul>
+        <li><strong>What <code>AGENTS.md</code> and files like it name that's gone,</strong> with the day it went:
+          <code>CLAUDE.md</code>, READMEs, and the rules and skills in folders such as <code>.github</code> and
+          <code>.claude</code>.</li>
+        <li><strong>What your pages name that's gone.</strong></li>
+        <li><strong>What's worth a look:</strong> pages and files that name something from the code, such as a function, in
+          a file that had it when the page was last edited, and doesn't now.</li>
+      </ul>
+      <p>On January 2, 2027, we ran it at the top of 17 well-known open source repositories. In seven of them it
+        listed 20 files like <code>AGENTS.md</code> that name something gone, and in eight, some of them the same, 19
+        pages. An AI agent read each of the 39 beside the repository. 36 do name a file or a folder that isn't there any
+        more. Two were wrong: a release history, and a page that shows what's inside an installed package. One couldn't be
+        told.</p>
+      <p>How far to trust it:</p>
+      <ul>
+        <li>We used these repositories while building it, so expect more mistakes on yours.</li>
+        <li>It misses some. It says nothing of a file with no extension, for instance, or of one whose path still ends like
+          another file's in the repository.</li>
+        <li>Docs that walk you through a project of your own can mislead it: an example's path may look like a file
+          the repository once had. In an 18th repository, which isn't counted above, an earlier run listed 27 pages and
+          READMEs, and most of them were like that. Whether those were mistakes, we couldn't tell.</li>
+        <li>&ldquo;Worth a look&rdquo; is a weaker hint. Of 20 pages it listed in 12 repositories while we built it, the
+          agent judged 16 worth it. On other projects, with a looser rule that took in files that were gone, it was 44 of
+          108 alerts.</li>
+      </ul>
+
       <h2>Check your own</h2>
-      <p>The command near the top of this page prints the same counts as above, folder by folder,
-        and the oldest page. That's how these numbers were made. It also lists the files your pages
-        name that are gone from the repository. It needs the full history, so in a shallow clone run
-        <code>git fetch --unshallow</code> first.</p>
+      <p>The command prints counts like the ones at the top of this page, the unchanged pages folder by
+        folder, and the oldest page (for two years, add <code>--older-than 2y</code>). That's how these numbers were made. It needs the full history, so in a shallow clone run
+        <code>git fetch --unshallow</code> first. A <a
+        href="https://github.com/docsworth/docsworth/blob/main/docs/github-action.md">GitHub Action</a> runs it on each pull
+        request. Its example reads <code>docs</code>, and lists what's gone without failing for it. Without <code>path: docs</code> it reads
+        <code>AGENTS.md</code> too, and without <code>fail: false</code> it fails while one of them names a file that's gone.</p>
       <p>Docsworth is the other half: each page gets an owning team and a review date, and agents
         cite only pages verified within it. A page past its date is left out, with its owner
         named, instead of quoted.</p>
@@ -240,6 +273,10 @@
           commit's date is the page's date.</li>
         <li><strong>Review dates.</strong> <code>last_reviewed_on</code> plus
           <code>review_in</code>, compared with December 6.</li>
+        <li><strong>The 17 repositories</strong> are examples too, and not a sample. They were whole clones, at their newest
+          commit on January 2, 2027. Plans and dated posts tell of what was there then, so the command lists them apart, and
+          they aren't counted here. An AI agent, Claude, read these results, and judged what was worth a look, not the projects'
+          maintainers.</li>
       </ul>
 
       <div class="cta">

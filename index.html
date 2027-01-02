@@ -161,18 +161,18 @@
 
       <h2>It checks pages against what they describe</h2>
       <p>This rollback runbook follows a script in another repository. Three lines were added to the script after the
-        runbook was verified, so the page says so and shows them. An agent that reads the page is told too.</p>
+        runbook was verified, so the page says so and shows them.</p>
       <figure class="wide">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="media/source-dark.webp">
           <img src="media/source-light.webp" width="2528" height="1568" loading="lazy" alt="The rollback runbook, marked as changed since, with the lines that changed in the script it follows">
         </picture>
-        <figcaption>A warning, not a verdict: the page can still be cited, and its team decides whether it's still right. Files in other repositories are checked where your pages are on GitHub.</figcaption>
+        <figcaption>A warning, not a verdict: the page can still be cited, and its team decides whether it's still right. For files in your pages' own repository, <a href="https://github.com/docsworth/docsworth/blob/main/docs/format-spec.md#sources">a clone from GitHub is enough</a>, with Docsworth set up at its top. For files in others, your pages have to be on GitHub.</figcaption>
       </figure>
 
       <h2>Agents read it natively</h2>
       <p>Your agents can't tell a page verified last month from one nobody has touched in a year, so they cite both with
-        the same confidence. Through Docsworth they cite only what a team has verified. For the rest, they name the team
+        the same confidence. Docsworth lets them cite only what a team has verified. For the rest, it gives them the team
         to ask.</p>
       <figure class="wide">
         <video src="media/loop.mp4" poster="media/loop-poster.jpg" autoplay muted loop playsinline controls preload="metadata"
@@ -184,14 +184,14 @@
       </figure>
 
       <h2>People write in it like any wiki</h2>
-      <p>Type <code>/</code> for a table, a warning or a diagram, and see the page as you write. Saving opens a pull
+      <p>Type <code>/</code> for a table, a warning or a diagram, and see the page as you write. On GitHub, saving opens a pull
         request for the team that owns it.</p>
       <figure class="wide from-left">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="media/editor-dark.webp">
           <img src="media/editor-light.webp" width="2528" height="1568" loading="lazy" alt="Editing a runbook: markdown with an insert menu on the left, a live preview on the right">
         </picture>
-        <figcaption>The editor, with its insert menu open. Each page stays a plain markdown file.</figcaption>
+        <figcaption>The editor, with its insert menu open.</figcaption>
       </figure>
 
       <p>Describe the fields a folder's pages have, such as an incident's severity and state, and the
@@ -206,15 +206,15 @@
 
       <h2>How it works</h2>
       <ul>
-        <li>Pages are markdown in your own GitHub repository.</li>
         <li>Each page has one owning team, enforced through CODEOWNERS, and a review SLA.</li>
         <li>The MCP server lets agents cite only canonical pages within their SLA. Anything
-          else comes back excluded, with its owner.</li>
-        <li>Docsworth never writes to your default branch. Changes are pull requests to the
+          else comes back excluded by default, with its owner.</li>
+        <li>On GitHub, Docsworth never writes to your default branch. Changes are pull requests to the
           owning team. Re-verifying a page in the web app, or through an agent, doesn't need one:
           it's recorded on a branch of its own.</li>
         <li>It runs on your machines with your GitHub identity. No hosted service, no
-          telemetry, and agent reads are never metered.</li>
+          telemetry, and agent reads are never metered. There's an experimental
+          <a href="https://github.com/docsworth/docsworth/blob/main/deploy/docker/README.md">server for a whole team, with Docker</a>.</li>
       </ul>
 
       <h2>Does it work?</h2>
@@ -230,25 +230,30 @@
       </ul>
       <p>With labels alone, the agent flagged the page as stale and repeated its steps or facts
         anyway. A plain filter that removes stale pages stops that, but then the agent rarely
-        knows who to ask: it named the owner 7 times in 33. Docsworth leaves the page's text out
+        knows who to ask. Docsworth leaves the page's text out
         by default and returns its owner instead. The pattern held on Claude Sonnet 5.5 and Haiku
         5.5, though Haiku through Docsworth often cited a nearby page that doesn't answer. Across their 66
-        answers through Docsworth, one Haiku answer repeated a stale page, after reading it by id. Since
-        v0.4.0, reading by id leaves the text out too, and rerun on it, no model repeated the page. On 15 ordinary questions Docsworth
-        gave up nothing on any of the three models.</p>
+        answers through Docsworth, one Haiku answer repeated a stale page, after reading it by id. On 15
+        ordinary questions Docsworth gave up nothing on any of the three models.</p>
       <p class="small">The setups are simulated on our own example repo and questions, so read it
-        as a demonstration, not a field result or a test of any other product. Ambiguous repeats
-        were checked by hand. "Our
+        as a demonstration, not a field result or a test of any other product. "Our
         instructions" are Docsworth's own instructions to the agent, unchanged, and a stale page
         may still be right. <a href="benchmark.html">How we measured it, and how similar tools
         handle stale pages</a>.</p>
-      <p class="small"><strong>Corrected November 18:</strong> this section said Docsworth never
-        hands an agent a stale page. Its search leaves stale pages out by default (an agent can ask
-        for them with <code>include_stale</code>), and its read tool returns one if the agent asks for
-        it by id.</p>
-      <p class="small"><strong>Updated November 23:</strong> since v0.4.0, read leaves a stale page's
-        text out by default too, and <code>include_stale</code> opts in. Rerun on v0.4.0, Docsworth
-        repeated the stale page in none of 99 answers. <a href="benchmark.html#round-3">Round 3</a>.</p>
+      <p class="small"><strong>Corrected November 18, updated November 23:</strong> this section said Docsworth
+        never hands an agent a stale page. An agent can ask for one with <code>include_stale</code>, and before v0.4.0
+        reading it by id was enough. Rerun on v0.4.0, Docsworth repeated the stale page in none of 99 answers.
+        <a href="benchmark.html#round-3">Round 3</a>.</p>
+
+      <h2 id="check">Check the docs you have now</h2>
+      <p>With Node 22.12 or later, these run in any git repository, with no setup, and write nothing:</p>
+<pre>npx @docsworth/cli@latest freshness
+npx @docsworth/cli@latest alerts path/to/rules</pre>
+      <p>The first says which of your docs, <code>AGENTS.md</code> included, name a file that's gone, and how old they are. <a href="handbooks.html">We ran it on
+        twelve public handbooks</a>. The second is for runbooks kept in git: it says which
+        Prometheus alerts <a href="alert-runbooks.html">link to one that isn't there</a>, here or in a clone that <code>--dir</code> names. A
+        <a href="https://github.com/docsworth/docsworth/blob/main/docs/github-action.md">GitHub Action</a> runs either on
+        your pull requests. And see <a href="docs-drift.html">how often docs that link to code go wrong</a>.</p>
 
       <h2 id="try-it">Try it</h2>
       <p id="set-up">To see your own pages in Docsworth on your computer, with no GitHub, you need Node 22.12 or later. The
@@ -257,20 +262,20 @@
 <pre>npx @docsworth/cli@latest init --local --knowledge-root docs
 npx @docsworth/cli@latest adopt
 npx @docsworth/cli@latest serve</pre>
-      <p>The last opens the web app, or prints its link. Your pages are drafts until someone verifies them. The “changed
-        since” mark pictured above, with the lines that changed, only shows for your pages once they're on GitHub.</p>
-      <p>To set it up for a team and its agents, you need a GitHub repository for your knowledge, and Claude Code.</p>
+      <p>The last opens the web app, or prints its link. Your pages are drafts until someone verifies them.</p>
+      <p>To set it up for a team and its agents, you need a GitHub repository for your knowledge, and to
+        have run <code>gh auth login</code>.</p>
 <pre>npm install --global @docsworth/cli
 cd your-knowledge-repo
 docsworth init --team platform
-docsworth lint .
-
-claude plugin marketplace add docsworth/docsworth
-claude plugin install docsworth@docsworth</pre>
-      <p>Then <code>docsworth serve</code>, in the same folder, opens the web app. To look around first, with no
-        GitHub at all, use any empty folder: <code>docsworth init --local --team platform</code>, then
-        <code>docsworth serve</code>.</p>
-      <p>Already have docs in markdown? <code>docsworth adopt</code> adds the frontmatter and
+docsworth serve</pre>
+      <p>The last opens the web app, or prints its link. To connect your coding agents, run this in the project they
+        work in:</p>
+<pre>docsworth connect --agents claude,codex,cursor --knowledge ../your-knowledge-repo</pre>
+      <p>For Claude Code it prints how to install the plugin. For Codex, Copilot CLI, Cursor and others it writes the file
+        each one reads, and a few lines in <code>AGENTS.md</code> (we've seen Codex and Gemini CLI connect).</p>
+      <p>Already have docs in markdown, or in the
+        <a href="https://github.com/open-knowledge-format/open-knowledge-format">Open Knowledge Format</a>? <code>docsworth adopt</code> adds the frontmatter and
         turns site routes into <code>.md</code> links, as drafts your teams then verify.</p>
 
       <div class="cta">
@@ -279,21 +284,18 @@ claude plugin install docsworth@docsworth</pre>
       </div>
 
       <h2 id="with-a-team">Using it with a team?</h2>
-      <p>We'd like a few teams to run Docsworth on their real docs, and we'll help. We'll do a free
-        30-minute setup on your own docs with you. Design partners get six months of pro free, and
+      <p>We'd like a few teams to run Docsworth on their real docs, and we'll do a free 30-minute setup with
+        you. Design partners get six months of pro free, and
         anyone can ask for a 30-day pro trial.</p>
       <p><a href="https://github.com/docsworth/docsworth/issues/new?template=try-it-with-us.yml">Open
-        a Try it with us issue</a>. A line about your team and where your docs live is enough. If a
+        a Try it with us issue</a>. A line about your team is enough. If a
         stale runbook has misled one of your agents, tell us what happened there too.</p>
-      <p>Or see how stale your docs are first: <code>npx @docsworth/cli@latest freshness</code>.
-        <a href="handbooks.html">We ran it on twelve public handbooks</a>, and
-        <a href="docs-drift.html">followed 182 links from docs to code</a> to see how often they go wrong.</p>
     </main>
 
     <footer>
       The core is open source under Apache-2.0. Docsworth pro, a paid add-on under its own
       licence, adds a read-only Confluence and Notion mirror, the weekly owner digest, a
-      coverage dashboard, an audit report and an accuracy benchmark. It's listed in
+      coverage dashboard, an audit report and an accuracy benchmark. Docsworth is listed in
       <a href="https://glama.ai/mcp/servers/docsworth/docsworth">Glama's MCP server directory</a>.
     </footer>
   </div>
