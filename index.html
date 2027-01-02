@@ -79,11 +79,12 @@
   figure.wide figcaption { max-width: 40rem; margin-inline: auto; }
   figure img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--rule); }
   figure.wide video { aspect-ratio: 16 / 9; }
-  /* On a phone, the part that matters, large enough to read: the page's own column, or the editor's. */
+  /* On a phone, the part that matters, large enough to read: the page's own column, the editor's, or the board's. */
   @media (max-width: 40rem) {
     figure picture { display: block; overflow: hidden; border-radius: 6px; border: 1px solid var(--rule); }
     figure picture img { width: 189%; max-width: none; margin-left: -41%; border: 0; border-radius: 0; }
     figure.from-left picture img { margin-left: 0; }
+    figure.to-right picture img { width: 130%; margin-left: -28%; } /* every column of the board */
   }
   figcaption { font-size: .875rem; color: var(--muted); margin-top: .6rem; }
   p { margin: 0 0 1.25rem; }
@@ -191,8 +192,9 @@
         <figcaption>The editor, with its insert menu open. Each page stays a plain markdown file.</figcaption>
       </figure>
 
-      <p>A folder of one kind of page, such as incidents, services or decisions, opens as a table or a board.</p>
-      <figure class="wide">
+      <p>Describe the fields a folder's pages have, such as an incident's severity and state, and the
+        folder opens as a table or a board.</p>
+      <figure class="wide to-right">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="media/board-dark.webp">
           <img src="media/board-light.webp" width="2528" height="1568" loading="lazy" alt="A folder of incidents as a board, grouped into open, fixing and closed">
@@ -255,6 +257,9 @@ docsworth lint .
 
 claude plugin marketplace add docsworth/docsworth
 claude plugin install docsworth@docsworth</pre>
+      <p>Then <code>docsworth serve</code>, in the same folder, opens the web app. To look around first, with no
+        GitHub at all, use any empty folder: <code>docsworth init --local --team platform</code>, then
+        <code>docsworth serve</code>.</p>
       <p>Already have docs in markdown? <code>docsworth adopt</code> adds the frontmatter and
         turns site routes into <code>.md</code> links, as drafts your teams then verify.</p>
 
