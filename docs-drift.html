@@ -157,14 +157,15 @@
         <table>
           <thead><tr><th>You look when</th><th class="n">Alerts</th><th class="n">That mattered</th><th class="n">Missed</th></tr></thead>
           <tbody>
-            <tr><td>the file changes</td><td class="n">2,317</td><td class="n">69 (3%)</td><td class="n">none we know of</td></tr>
-            <tr><td>any lines the page links to change</td><td class="n">308</td><td class="n">57 (19%)</td><td class="n">at least 12 of 69</td></tr>
-            <tr><td>the lines of that one link change</td><td class="n">131</td><td class="n">53 (40%)</td><td class="n">at least 16 of 69</td></tr>
+            <tr><td>the file changes, or is gone</td><td class="n">2,317</td><td class="n">69 (3%)</td><td class="n">none we know of</td></tr>
+            <tr><td>any lines the page links to change, or the file is gone</td><td class="n">308</td><td class="n">57 (19%)</td><td class="n">at least 12 of 69</td></tr>
+            <tr><td>the lines of that one link change, or the file is gone</td><td class="n">131</td><td class="n">53 (40%)</td><td class="n">at least 16 of 69</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Both give far fewer alerts, and better ones. But in the changes they missed, the page said more
-        about the file than the lines it linked to:</p>
+      <p>Both give far fewer alerts, and better ones. But a file that's gone is the easy case, and 24 of
+        the 69 were that. Where the file was still there, watching the lines of the one link caught 29 of 45.
+        In the changes it missed, the page said more about the file than those lines:</p>
       <ul>
         <li>A cloud setup guide named the machine size its example starts. The example moved to one
           twice as large. The guide links to three places in that file, and none of them changed.</li>
@@ -192,7 +193,7 @@
       <ul>
         <li><strong>Don't fail a build because a linked file changed.</strong> Nearly every time, it
           would stop someone for nothing.</li>
-        <li><strong>Do flag a file or a link that's gone.</strong> That was 24 of the 69, and a script
+        <li><strong>Do flag a file that's gone or moved.</strong> That was 24 of the 69, and a script
           can tell.</li>
         <li><strong>Show what changed to whoever reviews the page,</strong> when they review it. They can
           judge in a minute what a script can't.</li>
@@ -204,8 +205,9 @@
       <p>In Docsworth a page lists the files it describes. When one changes after someone verified the
         page, the page says so and shows the change, and a coding agent that reads the page is told too.
         We meant to let a page name just the lines. So we set a bar before looking at any result: at most
-        half the alerts, and at least nine in ten of those that matter. Watching the lines of one link gave 6% of the alerts
-        and kept 77%. Watching every line the page links to gave 13% and kept 83%. So we didn't build it.</p>
+        half the alerts, and at least nine in ten of those that matter. Watching the lines of the link gave 6% of the alerts
+        and kept 77%, so we didn't build it. We thought of other ways afterwards, and some did better on these
+        same links. They'd have to prove it on new ones.</p>
       <p>To list the files that your own docs name and that are gone, run this on the folder that holds
         them. It reads git only, and writes nothing:</p>
 <pre>npx @docsworth/cli@latest freshness docs</pre>
@@ -224,13 +226,13 @@
           page, or until January 2, 2027. A change is a week in which the file isn't what it was the week
           before.</li>
         <li><strong>What mattered.</strong> After the change, what the page says about that code is wrong,
-          or so incomplete that someone who followed it would be misled, or the thing it points to is gone
-          or moved.</li>
+          or so incomplete that someone who followed it would be misled, or the file it points to is gone
+          or moved. Line numbers that no longer match, in a link to a branch, weren't counted.</li>
         <li><strong>Who judged.</strong> An AI agent, Claude, and not the pages' owners. A smaller model
           that was shown 40 of the cases without the verdicts agreed on 35. It agreed on 8 of the 12 that
           had been judged to matter.</li>
         <li><strong>If our verdicts are right, 3% is the least it can be.</strong> We read 216 changes closely: all 131 that touched
-          the linked lines, and 85 of the others, drawn at random. We screened the remaining 2,101, mostly by
+          the lines of the link or took the file away, and 85 of the others, drawn at random. We screened the remaining 2,101, mostly by
           their commit messages, and will have missed some. It could be as high as 8%. What we missed would make watching only the linked lines look
           better here than it is.</li>
         <li><strong>These are busy projects.</strong> A team's runbook usually names quieter files, so
