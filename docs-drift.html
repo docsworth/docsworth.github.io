@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>When code changes, do the docs that link to it go wrong? · Docsworth</title>
-<meta name="description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and misses one in four.">
+<meta name="description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and misses about one in four.">
 <link rel="canonical" href="https://docsworth.github.io/docs-drift.html">
 <meta property="og:title" content="When code changes, do the docs that link to it go wrong?">
-<meta property="og:description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and misses one in four.">
+<meta property="og:description" content="We followed 182 links from docs to lines of code in 27 open source projects, week by week. At least 54 went wrong sooner or later, but only 3 to 8 in 100 changes to a linked file mattered to the page. Watching just the linked lines is far quieter, and misses about one in four.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docsworth.github.io/docs-drift.html">
 <meta property="og:image" content="https://docsworth.github.io/og.png">
@@ -137,20 +137,20 @@
 
       <p>Docs often point at the code they describe, down to the line: &ldquo;the limits are set
         here&rdquo;. We took 182 such links from the docs of well-known open source projects and followed
-        each one from the day it was written. Every week that the file changed, we asked whether the page
-        still held.</p>
+        each one from the day it was written. For the weeks in which the file changed, we looked for changes
+        that made the page wrong: some read closely, most by their commit messages (<a href="#method">how</a>).</p>
 
       <ul class="meters">
         <li><span>Links whose file changed<small>at least once since the link was written</small></span><span class="bar" aria-hidden="true"><span style="width:92.9%"></span></span><span class="fig">169 of 182</span></li>
-        <li><span>Links that went wrong<small>some change made the page wrong or misleading, or the code it points to went away</small></span><span class="bar" aria-hidden="true"><span style="width:29.7%"></span></span><span class="fig">54 of 182</span></li>
-        <li><span>Changes that mattered<small>of all the weeks in which a linked file changed, at least (see below)</small></span><span class="bar" aria-hidden="true"><span style="width:3%"></span></span><span class="fig">69 of 2,317</span></li>
+        <li><span>Links that went wrong<small>at least: some change made the page wrong or misleading, or the code it points to went away</small></span><span class="bar" aria-hidden="true"><span style="width:29.7%"></span></span><span class="fig">54 of 182</span></li>
+        <li><span>Changes that mattered<small>at least, of all the weeks in which a linked file changed</small></span><span class="bar" aria-hidden="true"><span style="width:3%"></span></span><span class="fig">69 of 2,317</span></li>
       </ul>
 
-      <p>Two things are true at once. About three links in ten went wrong sooner or later. And nearly
-        every single change was harmless to the page. An alert for each one
+      <p>Two things are true at once. At least 54 of the links, about three in ten, went wrong sooner or later. And
+        as far as we could tell, nearly every single change was harmless to the page. An alert for each one
         would have been wrong more than nine times in ten, and people stop reading alerts like that.</p>
 
-      <h2>Watching only the linked lines is quieter, and misses one in four</h2>
+      <h2>Watching only the linked lines is quieter, and misses about one in four</h2>
       <p>The obvious fix is to ignore the rest of the file, and look only when the lines you linked to
         change.</p>
       <div class="scroll">
@@ -158,7 +158,7 @@
           <thead><tr><th>You look when</th><th class="n">Alerts</th><th class="n">That mattered</th><th class="n">Missed</th></tr></thead>
           <tbody>
             <tr><td>the file changes</td><td class="n">2,317</td><td class="n">69 (3%)</td><td class="n">none we know of</td></tr>
-            <tr><td>the linked lines change</td><td class="n">131</td><td class="n">53 (40%)</td><td class="n">16 of 69</td></tr>
+            <tr><td>the linked lines change</td><td class="n">131</td><td class="n">53 (40%)</td><td class="n">at least 16 of 69</td></tr>
           </tbody>
         </table>
       </div>
@@ -215,7 +215,9 @@
           July 2022, that lead to its own code or to another project in the set. We read them from the
           docs' history, so links that were later fixed or removed count too. At most ten for each
           docs repository, two for each page and one for each file, drawn at random. No blogs,
-          changelogs or release notes. We don't name the projects: the point isn't any one of them, and
+          changelogs or release notes. We left out 330 links that were gone within four weeks. Some of those
+          may have been removed because they went wrong, so the counts could be off either way. 23 links from four
+          more repositories were replayed but not read, and aren't counted. We don't name the projects: the point isn't any one of them, and
           the pages may have been corrected since.</li>
         <li><strong>The replay.</strong> Once a week from the day the link was written until it left the
           page, or until January 2, 2027. A change is a week in which the file isn't what it was the week
@@ -226,9 +228,10 @@
         <li><strong>Who judged.</strong> An AI agent, Claude, and not the pages' owners. A smaller model
           that was shown 40 of the cases without the verdicts agreed on 35. It agreed on 8 of the 12 that
           had been judged to matter.</li>
-        <li><strong>3% is the least it can be.</strong> We read 216 changes closely: all 131 that touched
+        <li><strong>If our verdicts are right, 3% is the least it can be.</strong> We read 216 changes closely: all 131 that touched
           the linked lines, and 85 of the others, drawn at random. We screened the remaining 2,101, mostly by
-          their commit messages, and will have missed some. It could be as high as 8%.</li>
+          their commit messages, and will have missed some. It could be as high as 8%. What we missed would make watching only the linked lines look
+          better here than it is.</li>
         <li><strong>These are busy projects.</strong> A team's runbook usually names quieter files, so
           expect fewer alerts there, and perhaps better ones.</li>
       </ul>
